@@ -36,7 +36,7 @@ export default function App() {
       </div>
 
       <div
-        className="sticky top-0 z-[100] py-8 bg-[rgba(15,14,12,0.85)] backdrop-blur-xl border-b border-ink-200"
+        className="sticky top-0 z-100 py-8 bg-[rgba(15,14,12,0.85)] backdrop-blur-xl border-b border-ink-200"
         style={{
           backdropFilter: "blur(20px)",
           WebkitBackdropFilter: "blur(20px)",

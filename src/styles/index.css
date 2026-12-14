@@ -1,6 +1,239 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@theme {
+  --color-ink-50: #1a1814;
+  --color-ink-100: #242119;
+  --color-ink-200: #2e2a22;
+  --color-ink: #0f0e0c;
+
+  --color-gold: #d4a574;
+  --color-gold-light: #e8c49a;
+  --color-gold-dark: #a67c4e;
+
+  --color-parchment: #f0ead6;
+  --color-parchment-dim: #a8a08c;
+  --color-parchment-mute: #6b6456;
+
+  --color-accent: #c9302c;
+
+  --font-display: 'Playfair Display', serif;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --container-site: 1400px;
+
+  --animate-fade-in: fadeIn 0.4s ease both;
+
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility container-site {
+  @apply mx-auto w-full max-w-site px-8 relative z-2;
+}
+
+@utility eyebrow {
+  @apply inline-block rounded-full px-4 py-1.5 font-mono text-xs uppercase tracking-[0.3em] text-gold;
+  background: rgba(212, 165, 116, 0.05);
+  border: 1px solid var(--color-gold-dark);
+  margin-bottom: 1.5rem;
+}
+
+@utility title-gradient {
+  background: linear-gradient(180deg, #e8c49a 0%, #d4a574 50%, #a67c4e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+@utility search-input {
+  @apply w-full rounded-full border bg-ink-50 px-6 py-5 pl-14 text-base text-parchment placeholder:text-parchment-mute;
+  @apply transition-all duration-300 font-sans;
+  border-color: var(--color-ink-200);
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-gold);
+    box-shadow: 0 0 0 4px rgba(212, 165, 116, 0.1);
+  }
+}
+
+@utility filter-btn {
+  @apply inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-ink-200 px-5 py-2;
+  @apply text-sm text-parchment-dim transition-colors duration-200 font-sans bg-transparent cursor-pointer;
+
+  &:hover {
+    border-color: var(--color-gold-dark);
+    color: var(--color-gold-light);
+  }
+
+  &.is-active {
+    @apply font-semibold text-ink;
+    background: var(--color-gold);
+    border-color: var(--color-gold);
+  }
+
+  &.is-active .filter-count {
+    @apply bg-black/30 text-ink;
+  }
+}
+
+@utility is-active {
+  &.filter-btn {
+    @apply font-semibold text-ink;
+    background: var(--color-gold);
+    border-color: var(--color-gold);
+  }
+
+  &.filter-btn .filter-count {
+    @apply bg-black/30 text-ink;
+  }
+}
+
+@utility filter-count {
+  @apply rounded-full bg-black/20 px-2 py-0.5 font-mono text-[0.7rem];
+
+  .filter-btn.is-active & {
+    @apply bg-black/30 text-ink;
+  }
+}
+
+@utility term-card {
+  @apply relative flex flex-col overflow-hidden rounded-2xl border bg-ink-50 p-7 cursor-default;
+  @apply transition-all duration-300;
+  border-color: var(--color-ink-200);
+  animation: fadeIn 0.4s ease both;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #d4a574, transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  &:hover {
+    border-color: var(--color-gold-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 20px 40px -20px rgba(212, 165, 116, 0.2);
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+}
+
+@utility origin-pill {
+  @apply font-mono text-[0.65rem] uppercase tracking-widest whitespace-nowrap flex-shrink-0;
+  @apply rounded-sm px-2.5 py-0.5;
+
+  &[data-origin='en'] {
+    background: rgba(201, 48, 44, 0.15);
+    color: #e88;
+    border: 1px solid rgba(201, 48, 44, 0.3);
+  }
+
+  &[data-origin='es'] {
+    background: rgba(212, 165, 116, 0.15);
+    color: #e8c49a;
+    border: 1px solid rgba(212, 165, 116, 0.3);
+  }
+
+  &[data-origin='mix'] {
+    background: rgba(120, 180, 120, 0.15);
+    color: #a8d8a8;
+    border: 1px solid rgba(120, 180, 120, 0.3);
+  }
+}
+
+@utility definition {
+  @apply flex-1;
+
+  & mark {
+    background: rgba(212, 165, 116, 0.3);
+    color: #e8c49a;
+    padding: 0 0.15rem;
+    border-radius: 2px;
+  }
+}
+
+@utility example-quote {
+  @apply text-[0.85rem] text-parchment-mute italic px-4 py-3 rounded-sm mb-4;
+  background: var(--color-ink-100);
+  border-left: 2px solid var(--color-gold-dark);
+
+  &::before {
+    content: '💬 ';
+    font-style: normal;
+  }
+}
+
+@utility category-tag {
+  @apply mt-auto pt-4 font-mono text-[0.7rem] text-parchment-mute uppercase tracking-[0.15em] flex items-center gap-2;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-gold);
+  }
+}
+
+@utility noise-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@utility scrollbar-thin {
+  &::-webkit-scrollbar {
+    height: 4px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #a67c4e;
+    border-radius: 2px;
+  }
+  scrollbar-width: thin;
+  scrollbar-color: #a67c4e transparent;
+}
 
 @layer base {
   *,
@@ -39,175 +272,6 @@
         rgba(212, 165, 116, 0.05) 0%,
         transparent 40%
       );
-  }
-}
-
-@layer components {
-  .container-site {
-    @apply mx-auto w-full max-w-site px-8 relative z-[2];
-  }
-
-  .eyebrow {
-    @apply inline-block rounded-full px-4 py-1.5 font-mono text-xs uppercase tracking-[0.3em] text-gold;
-    background: rgba(212, 165, 116, 0.05);
-    border: 1px solid theme("colors.gold.dark");
-    margin-bottom: 1.5rem;
-  }
-
-  .title-gradient {
-    background: linear-gradient(180deg, #e8c49a 0%, #d4a574 50%, #a67c4e 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-  }
-
-  .search-input {
-    @apply w-full rounded-full border bg-ink-50 px-6 py-5 pl-14 text-base text-parchment placeholder:text-parchment-mute;
-    @apply transition-all duration-300 font-sans;
-    border-color: theme("colors.ink.200");
-  }
-
-  .search-input:focus {
-    outline: none;
-    border-color: theme("colors.gold.DEFAULT");
-    box-shadow: 0 0 0 4px rgba(212, 165, 116, 0.1);
-  }
-
-  .filter-btn {
-    @apply inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-ink-200 px-5 py-2;
-    @apply text-sm text-parchment-dim transition-colors duration-200 font-sans bg-transparent cursor-pointer;
-  }
-
-  .filter-btn:hover {
-    border-color: theme("colors.gold.dark");
-    color: theme("colors.gold.light");
-  }
-
-  .filter-btn.is-active {
-    @apply font-semibold text-ink;
-    background: theme("colors.gold.DEFAULT");
-    border-color: theme("colors.gold.DEFAULT");
-  }
-
-  .filter-count {
-    @apply rounded-full bg-black/20 px-2 py-0.5 font-mono text-[0.7rem];
-  }
-
-  .filter-btn.is-active .filter-count {
-    @apply bg-black/30 text-ink;
-  }
-
-  .term-card {
-    @apply relative flex flex-col overflow-hidden rounded-2xl border bg-ink-50 p-7 cursor-default;
-    @apply transition-all duration-300;
-    border-color: theme("colors.ink.200");
-    animation: fadeIn 0.4s ease both;
-  }
-
-  .term-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, #d4a574, transparent);
-    opacity: 0;
-    transition: opacity 0.3s;
-  }
-
-  .term-card:hover {
-    border-color: theme("colors.gold.dark");
-    transform: translateY(-2px);
-    box-shadow: 0 20px 40px -20px rgba(212, 165, 116, 0.2);
-  }
-
-  .term-card:hover::before {
-    opacity: 1;
-  }
-
-  .origin-pill {
-    @apply font-mono text-[0.65rem] uppercase tracking-[0.1em] whitespace-nowrap flex-shrink-0;
-    @apply rounded px-2.5 py-0.5;
-  }
-
-  .origin-pill[data-origin="en"] {
-    background: rgba(201, 48, 44, 0.15);
-    color: #e88;
-    border: 1px solid rgba(201, 48, 44, 0.3);
-  }
-
-  .origin-pill[data-origin="es"] {
-    background: rgba(212, 165, 116, 0.15);
-    color: #e8c49a;
-    border: 1px solid rgba(212, 165, 116, 0.3);
-  }
-
-  .origin-pill[data-origin="mix"] {
-    background: rgba(120, 180, 120, 0.15);
-    color: #a8d8a8;
-    border: 1px solid rgba(120, 180, 120, 0.3);
-  }
-
-  .definition {
-    @apply flex-1;
-  }
-
-  .definition mark {
-    background: rgba(212, 165, 116, 0.3);
-    color: #e8c49a;
-    padding: 0 0.15rem;
-    border-radius: 2px;
-  }
-
-  .example-quote {
-    @apply text-[0.85rem] text-parchment-mute italic px-4 py-3 rounded mb-4;
-    background: theme("colors.ink.100");
-    border-left: 2px solid theme("colors.gold.dark");
-  }
-
-  .example-quote::before {
-    content: "💬 ";
-    font-style: normal;
-  }
-
-  .category-tag {
-    @apply mt-auto pt-4 font-mono text-[0.7rem] text-parchment-mute uppercase tracking-[0.15em] flex items-center gap-2;
-  }
-
-  .category-tag::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: theme("colors.gold.DEFAULT");
-  }
-
-  .noise-bg {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.03;
-    z-index: 1;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-}
-
-@layer utilities {
-  .scrollbar-thin::-webkit-scrollbar {
-    height: 4px;
-  }
-  .scrollbar-thin::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: #a67c4e;
-    border-radius: 2px;
-  }
-  .scrollbar-thin {
-    scrollbar-width: thin;
-    scrollbar-color: #a67c4e transparent;
   }
 }
 
