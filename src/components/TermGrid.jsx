@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FixedSizeGrid as Grid } from "react-window";
+import { Grid } from "react-window";
 import TermCard from "./TermCard.jsx";
 
 /**
@@ -90,7 +90,9 @@ function computeColumns(width) {
 /**
  * Cell renderer for the virtualized grid. react-window reuses the same
  * component instance across rows/columns, so we read position from the
- * `columnIndex` / `rowIndex` props and pluck the matching term.
+ * `columnIndex` / `rowIndex` props and pluck the matching term. The rest of
+ * the props (`items`, `columns`, `query`) come from the grid's `cellProps`,
+ * and `style` already carries the position and size of the cell.
  *
  * The outer cell is the full `rowHeight x columnWidth` rectangle (e.g.
  * 324 x 405 on desktop). The card itself is `CARD_HEIGHT` tall and sits
@@ -100,23 +102,21 @@ function computeColumns(width) {
  * the gap). This gives a clean, consistent grid with no half-pixel
  * drift and no margin-collapse surprises.
  */
-function Cell({ columnIndex, rowIndex, style, data }) {
-  const { items, columns, query } = data;
+function Cell({
+  ariaAttributes,
+  columnIndex,
+  rowIndex,
+  style,
+  items,
+  columns,
+  query,
+}) {
   const index = rowIndex * columns + columnIndex;
   const term = items[index];
   if (!term) return null;
 
   return (
-    <div
-      style={{
-        position: "absolute",
-        left: style.left,
-        top: style.top,
-        width: style.width,
-        height: style.height,
-        boxSizing: "border-box",
-      }}
-    >
+    <div {...ariaAttributes} style={{ ...style, boxSizing: "border-box" }}>
       <TermCard
         term={term}
         query={query}
@@ -164,13 +164,13 @@ export default function TermGrid({ terms, query, category }) {
           rowCount={rows}
           columnWidth={columnWidth}
           rowHeight={CARD_HEIGHT + GAP_Y}
-          width={width}
-          height={height}
-          itemData={{ items: terms, columns, query }}
-          overscanRowCount={2}
-        >
-          {Cell}
-        </Grid>
+          cellComponent={Cell}
+          cellProps={{ items: terms, columns, query }}
+          defaultWidth={width}
+          defaultHeight={height}
+          overscanCount={2}
+          style={{ width, height }}
+        />
       )}
     </div>
   );
